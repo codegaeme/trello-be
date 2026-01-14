@@ -42,9 +42,25 @@ const findOneById = async (id) => {
     }
 }
 
+const getDetail = async (id) => {
+     
+    try {
+        console.log();
+        
+        const result = await GET_DB().collection(BOARD_COLLECTION_NAME).findOne({
+             _id: new ObjectId(id)
+        })
+        console.log(result);   
+        return result
+    } catch (error) {
+        throw new Error(error)
+    }
+}
+
 export const boardModel = {
     BOARD_COLLECTION_NAME,
     BOARS_COLLECTION_SCHEMA,
     createNew,
-    findOneById
+    findOneById,
+    getDetail
 }
