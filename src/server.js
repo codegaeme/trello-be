@@ -3,11 +3,13 @@ import AsyncExitHook from 'async-exit-hook'
 import { CONNECT_DB, GET_DB, CLOSE_DB } from './config/mongodb'
 import { env } from './config/environment'
 import { APIs_V1 } from '~/routes/v1/index'
+import { errorHandlingMiddleware } from './middlewares/errorHandlingMiddleware'
 
 const START_SEVER = () => {
   const app = express()
   app.use(express.json())
   app.use('/v1', APIs_V1)
+  app.use(errorHandlingMiddleware)
 
   const hostname = 'localhost'
   const port = 8017
