@@ -3,7 +3,8 @@ import { boardModel } from "~/models/boardModel"
 import { APIs_V1 } from "~/routes/v1"
 import ApiError from "~/middlewares/ApiError"
 import { StatusCodes } from "http-status-codes"
-import { cloneDeep } from "lodash"
+import { cloneDeep, update } from "lodash"
+import { date } from "joi"
 
 const createNew = async (reqBody) => {
     try {
@@ -39,7 +40,7 @@ const getDetail = async (id) => {
             column.cards = resBoard.cards.filter(card => card.columnId.equals(column._id));
 
             // resBoard.cards.filter(card => card.columnId.equals(column._id)) <=> resBoard.cards.filter(card => card.columnId.toString() === column._id.toString()))
-          
+
         })
 
         delete resBoard.cards
@@ -50,7 +51,21 @@ const getDetail = async (id) => {
         throw error
     }
 }
+const moveColumn = async (id,req) => {
+    try {
+        const updateData = {
+            ...req,
+            updateAt:Date.now()
+        }
+        const updatedData = await boardModel.update(id,req)
+        return updatedData
+
+    } catch (error) {
+        throw error
+    }
+}
 export const boardService = {
     createNew,
-    getDetail
+    getDetail,
+    moveColumn
 }

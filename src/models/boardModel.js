@@ -23,6 +23,7 @@ const BOARS_COLLECTION_SCHEMA = Joi.object({
     _destroy: Joi.boolean().default(false)
 
 })
+const INVALID_UPDATE_FIELDS = ['_id', 'createdAt']
 const validateBeforeCreate = async (data) => {
     return await BOARS_COLLECTION_SCHEMA.validateAsync(data, { abortEarly: false })
 }
@@ -103,8 +104,34 @@ const pushColumnOrderIds = async (column) => {
 
 
         )
-        
-        return result.value
+
+        return result
+    } catch (error) {
+        throw new Error(error)
+    }
+}
+const update = async (id, updateData) => {
+    try {
+
+
+        Object.keys(updateData).forEach(key => {
+            if (INVALID_UPDATE_FIELDS.includes(key)) {
+                delete updateData[key]
+            }
+        });
+
+        const result = await GET_DB().collection(BOARD_COLLECTION_NAME).findOneAndUpdate(
+            {
+                _id: new ObjectId(id)
+            },
+            { $set: updateData },
+            {
+                returnDocument: 'after'
+            }
+
+        )
+
+        return result
     } catch (error) {
         throw new Error(error)
     }
@@ -116,5 +143,6 @@ export const boardModel = {
     createNew,
     findOneById,
     getDetail,
-    pushColumnOrderIds
+    pushColumnOrderIds,
+    update
 }
