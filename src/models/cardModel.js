@@ -7,6 +7,7 @@ import { ObjectId } from 'mongodb';
 
 // Define Collection (name & schema)
 const CARD_COLLECTION_NAME = 'cards'
+const INVALID_UPDATE_FIELDS = ['_id','boardId','createdAt']
 const CARD_COLLECTION_SCHEMA = Joi.object({
   boardId: Joi.string().required().pattern(OBJECT_ID_RULE).message(OBJECT_ID_RULE_MESSAGE),
   columnId: Joi.string().required().pattern(OBJECT_ID_RULE).message(OBJECT_ID_RULE_MESSAGE),
@@ -46,6 +47,45 @@ const findOneById = async (id) => {
   }
 }
 
+const update = async (id, updateData) => {
+    try {
+
+
+        Object.keys(updateData).forEach(key => {
+            if (INVALID_UPDATE_FIELDS.includes(key)) {
+                delete updateData[key]
+            }
+        });
+        if (updateData.columnId) {
+          updateData.columnId =new ObjectId( updateData.columnId)
+        }
+        const result = await GET_DB().collection(CARD_COLLECTION_NAME).findOneAndUpdate(
+            {
+                _id: new ObjectId(id)
+            },
+            { $set: updateData },
+            {
+                returnDocument: 'after'
+            }
+
+        )
+
+        return result
+    } catch (error) {
+        throw new Error(error)
+    }
+}
+const deleteManyCardModel = async (id) => {
+
+  try {
+    const result = await GET_DB().collection(CARD_COLLECTION_NAME).deleteMany({
+      columnId: new ObjectId(id)
+    })
+    return result
+  } catch (error) {
+    throw new Error(error)
+  }
+}
 
 
 export const cardModel = {
@@ -53,6 +93,8 @@ export const cardModel = {
   CARD_COLLECTION_SCHEMA,
   createNew,
   findOneById,
-  validateBeforeCreate
+  validateBeforeCreate,
+  update,
+  deleteManyCardModel
 
 }

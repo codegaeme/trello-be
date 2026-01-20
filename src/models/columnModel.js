@@ -7,6 +7,7 @@ import { ObjectId } from 'mongodb';
 
 // Define Collection (name & schema)
 const COLUMN_COLLECTION_NAME = 'columns'
+const INVALID_UPDATE_FIELDS = ['_id','boardId','createdAt']
 const COLUMN_COLLECTION_SCHEMA = Joi.object({
   boardId: Joi.string().required().pattern(OBJECT_ID_RULE).message(OBJECT_ID_RULE_MESSAGE),
   title: Joi.string().required().min(3).max(50).trim().strict(),
@@ -75,7 +76,46 @@ const pushCardOrderIds = async (card) => {
         throw new Error(error)
     }
 }
+const update = async (id, updateData) => {
+    try {
 
+
+        Object.keys(updateData).forEach(key => {
+            if (INVALID_UPDATE_FIELDS.includes(key)) {
+                delete updateData[key]
+            }
+        });
+        if (updateData.cardOrderIds) {
+          updateData.cardOrderIds =  updateData.cardOrderIds.map(id => (new ObjectId(id)))
+        }
+
+        const result = await GET_DB().collection(COLUMN_COLLECTION_NAME).findOneAndUpdate(
+            {
+                _id: new ObjectId(id)
+            },
+            { $set: updateData },
+            {
+                returnDocument: 'after'
+            }
+
+        )
+
+        return result
+    } catch (error) {
+        throw new Error(error)
+    }
+}
+const deleteModel = async (id) => {
+
+  try {
+    const result = await GET_DB().collection(COLUMN_COLLECTION_NAME).deleteOne({
+      _id: new ObjectId(id)
+    })
+    return result
+  } catch (error) {
+    throw new Error(error)
+  }
+}
 
 export const columnModel = {
   COLUMN_COLLECTION_NAME,
@@ -83,6 +123,8 @@ export const columnModel = {
   createNew,
   findOneById,
   validateBeforeCreate,
-  pushCardOrderIds
+  pushCardOrderIds,
+  update,
+  deleteModel
 
 }

@@ -119,7 +119,9 @@ const update = async (id, updateData) => {
                 delete updateData[key]
             }
         });
-
+          if (updateData.columnOrderIds) {
+          updateData.columnOrderIds =  updateData.columnOrderIds.map(id => (new ObjectId(id)))
+        }
         const result = await GET_DB().collection(BOARD_COLLECTION_NAME).findOneAndUpdate(
             {
                 _id: new ObjectId(id)
@@ -136,7 +138,27 @@ const update = async (id, updateData) => {
         throw new Error(error)
     }
 }
+const pullColumnOrderIds = async (column) => {
+    try {
+        const result = await GET_DB().collection(BOARD_COLLECTION_NAME).findOneAndUpdate(
+            {
+                _id: new ObjectId(column.boardId)
+            },
+            {
+                $pull: { columnOrderIds: new ObjectId(column._id) },
+            },
+            {
+                returnDocument: 'after'
+            }
 
+
+        )
+
+        return result
+    } catch (error) {
+        throw new Error(error)
+    }
+}
 export const boardModel = {
     BOARD_COLLECTION_NAME,
     BOARS_COLLECTION_SCHEMA,
@@ -144,5 +166,6 @@ export const boardModel = {
     findOneById,
     getDetail,
     pushColumnOrderIds,
-    update
+    update,
+    pullColumnOrderIds
 }

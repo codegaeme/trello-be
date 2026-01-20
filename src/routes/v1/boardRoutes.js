@@ -15,4 +15,7 @@ Router.route('/:id')
     .get(boardController.getDetail)
     .put(boardValidation.update,boardController.update)
 
+Router.route('/supports/moving_card')
+    .put(boardValidation.moveCardDifferentColumn,boardController.moveCardDifferentColumn)
+
 export const boardRoutes = Router

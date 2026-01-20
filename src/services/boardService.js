@@ -5,6 +5,8 @@ import ApiError from "~/middlewares/ApiError"
 import { StatusCodes } from "http-status-codes"
 import { cloneDeep, update } from "lodash"
 import { date } from "joi"
+import { columnModel } from "~/models/columnModel"
+import { cardModel } from "~/models/cardModel"
 
 const createNew = async (reqBody) => {
     try {
@@ -51,14 +53,40 @@ const getDetail = async (id) => {
         throw error
     }
 }
-const moveColumn = async (id,req) => {
+const moveColumn = async (id, req) => {
     try {
         const updateData = {
             ...req,
-            updateAt:Date.now()
+            updateAt: Date.now()
         }
-        const updatedData = await boardModel.update(id,req)
+        const updatedData = await boardModel.update(id, updateData)
         return updatedData
+
+    } catch (error) {
+        throw error
+    }
+}
+const moveCardDifferentColumn = async (data) => {
+    try {
+        //cap nhat lai mang cardOrderIds da keo card di => sap xep va loai bo id cua card da keo ra khoi column vao mang cardOrderIds
+        await columnModel.update(data.prevColumnId, {
+            cardOrderIds: data.prevCardOrderIds,
+            updateAt: Date.now()
+        })
+
+       //cap nhat lai mang cardOrderIds da keo card di => sap xep va them id cua card da keo den column vao mang cardOrderIds
+        await columnModel.update(data.nextColumnId, {
+            cardOrderIds: data.nextCardOrderIds,
+            updateAt: Date.now()
+        })
+        // cap nhat lai column id cua card da keo
+
+        await cardModel.update(data.currentCardId,{
+            columnId:data.nextColumnId
+        })
+        return {
+            updateResult: 'Successfully!'
+        }
 
     } catch (error) {
         throw error
@@ -67,5 +95,6 @@ const moveColumn = async (id,req) => {
 export const boardService = {
     createNew,
     getDetail,
-    moveColumn
+    moveColumn,
+    moveCardDifferentColumn
 }
