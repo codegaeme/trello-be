@@ -2,9 +2,17 @@ import express from 'express'
 import AsyncExitHook from 'async-exit-hook'
 import { CONNECT_DB, GET_DB, CLOSE_DB } from './config/mongodb'
 import { env } from './config/environment'
+import { APIs_V1 } from '~/routes/v1/index'
+import { errorHandlingMiddleware } from './middlewares/errorHandlingMiddleware'
+import cors from 'cors'
+import { corsOptions } from './config/cors'
 
 const START_SEVER = () => {
   const app = express()
+  app.use(cors(corsOptions))
+  app.use(express.json())
+  app.use('/v1', APIs_V1)
+  app.use(errorHandlingMiddleware)
 
   const hostname = 'localhost'
   const port = 8017
@@ -31,10 +39,10 @@ const START_SEVER = () => {
   //   process.exit(0); // Thoát chương trình thành công
   // });
 
-  AsyncExitHook(()=>{
-  console.log('Exitapp: Đang đóng các kết nối...');
-   CLOSE_DB(); 
-  console.log('Đã đóng kết nối MongoDB. Tạm biệt!');
+  AsyncExitHook(() => {
+    console.log('Exitapp: Đang đóng các kết nối...');
+    CLOSE_DB();
+    console.log('Đã đóng kết nối MongoDB. Tạm biệt!');
   })
 }
 
