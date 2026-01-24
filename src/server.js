@@ -24,10 +24,18 @@ const START_SEVER = () => {
     res.end('<h1>Hello World! zxc</h1><hr>')
   })
 
-  app.listen(port, hostname, () => {
-    // eslint-disable-next-line no-console
-    console.log(`Hello, I am running at ${env.APP_HOST}:${env.APP_PORT}/`)
-  })
+  if (env.BUILD_MODE === 'production') {
+    app.listen(process.env.PORT, () => {
+      // eslint-disable-next-line no-console
+      console.log(`Hello, I am running production at ${process.env.PORT}`)
+    })
+  } else {
+    app.listen(port, hostname, () => {
+      // eslint-disable-next-line no-console
+      console.log(`Hello, I am running at ${env.APP_HOST}:${env.APP_PORT}/`)
+    })
+  }
+
   // // Bắt sự kiện khi bạn nhấn Ctrl + C
   // process.on('SIGINT', async () => {
   //   console.log('--- Đang bắt đầu thoát ứng dụng ---');
