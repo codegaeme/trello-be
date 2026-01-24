@@ -24,7 +24,7 @@ const START_SEVER = () => {
     res.end('<h1>Hello World! zxc</h1><hr>')
   })
 
-  if (env.BUILD_MODE === production) {
+  if (env.BUILD_MODE === 'production') {
     app.listen(process.env.PORT, () => {
       // eslint-disable-next-line no-console
       console.log(`Hello, I am running production at ${process.env.PORT}`)
