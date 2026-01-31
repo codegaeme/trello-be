@@ -6,9 +6,15 @@ import { APIs_V1 } from '~/routes/v1/index'
 import { errorHandlingMiddleware } from './middlewares/errorHandlingMiddleware'
 import cors from 'cors'
 import { corsOptions } from './config/cors'
+import cookieParser from 'cookie-parser'
 
 const START_SEVER = () => {
   const app = express()
+  app.use((req,res,next)=> {
+    res.set('Cache-Control','no-store')
+    next()
+  })
+  app.use(cookieParser())
   app.use(cors(corsOptions))
   app.use(express.json())
   app.use('/v1', APIs_V1)
@@ -32,7 +38,7 @@ const START_SEVER = () => {
   } else {
     app.listen(port, hostname, () => {
       // eslint-disable-next-line no-console
-      console.log(`Hello, I am running at ${env.APP_HOST}:${env.APP_PORT}/`)
+      console.log(`Hello, I am running at http://${env.APP_HOST}:${env.APP_PORT}`)
     })
   }
 
